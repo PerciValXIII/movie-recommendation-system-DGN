@@ -3,7 +3,7 @@ import pandas as pd
 from typing import Tuple, Dict
 
 
-def build_id_mappings(ratings: pd.DataFrame) -> Tuple[Dict[int, int], Dict[int, int]]:
+def build_id_mappings(ratings: pd.DataFrame, movies: pd.DataFrame) -> Tuple[Dict[int, int], Dict[int, int]]:
     """
     Create contiguous integer index mappings for users and movies.
 
@@ -21,7 +21,7 @@ def build_id_mappings(ratings: pd.DataFrame) -> Tuple[Dict[int, int], Dict[int, 
         Maps original movieId -> 0..num_movies-1
     """
     unique_users = ratings["userId"].unique()
-    unique_movies = ratings["movieId"].unique()
+    unique_movies = movies["movieId"].unique()
 
     user2idx = {uid: i for i, uid in enumerate(sorted(unique_users))} #mapping with the help of dict and enumerate
     movie2idx = {mid: i for i, mid in enumerate(sorted(unique_movies))}
@@ -106,6 +106,9 @@ def attach_movie_indices(movies: pd.DataFrame,
     movies_idx = movies_idx.dropna(subset=["movie_idx"]).copy()
     movies_idx["movie_idx"] = movies_idx["movie_idx"].astype(int)
 
+    movies_idx = movies_idx.sort_values("movie_idx").reset_index(drop=True)
+
+
     return movies_idx
 
 
@@ -138,7 +141,7 @@ def preprocess_and_save(ratings_raw: pd.DataFrame,
     """
 
     # 1. Build mappings
-    user2idx, movie2idx = build_id_mappings(ratings_raw)
+    user2idx, movie2idx = build_id_mappings(ratings_raw, movies_raw)
 
     # 2. Apply mappings to ratings
     ratings_idx = apply_id_mappings(ratings_raw, user2idx, movie2idx)
